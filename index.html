@@ -437,7 +437,104 @@ function tfSym2(){
   `두 그래프는 직선 y=x에 대하여 대칭이므로 교점은 y=x 위에 있습니다. ${lin(a,b)}=x에서 x=${MN(t)}이므로 교점은 ${P(t,t)}입니다.`)}
 tfSym2.h=tfSym2.d3=1;
 
-const TPF=[tfMap,tfDom,tfType,tfRng,tfRng2,tfSame,tfCnt,tfOne,tfCV,tfCV2,tfCE,tfMix,tfTabComp,tfDiaComp,tfIV,tfIE,tfIDia,tfIDia2,tfSelf,tfSym,tfSym2];
+/* ───────── 함수 단원 추가 템플릿 7종 (2026-12) ───────── */
+const tsg=(c,v)=>c>0?'+'+cf(c,v):'−'+cf(-c,v);          // 부호 붙은 문자항 (예: +2k, −k)
+const eqAB=x=>x==0?'b':cf(x,'a')+'+b';                   // xa+b 꼴 (x=0이면 b)
+
+/* 함수 22: f(mx+n)=(식)에서 함숫값 */
+function tfArg(){
+ let m,n,p,q,x0,k,A,B,v;
+ do{m=pick([2,3,-1,-2]);n=rnd(-3,3);p=pick([-3,-2,-1,1,2,3]);q=rnd(-4,4);x0=rnd(-3,3);k=m*x0+n;A=p*m;B=p*n+q;v=p*k+q}
+ while(Math.abs(k)>9||Math.abs(v)>15||Math.abs(B)>12);
+ const w=[A*k+B];if((k+n)%m==0)w.push(A*((k+n)/m)+B);w.push(v+A,v-A);
+ return mk(2,'mc',`함수 f(x)가 모든 실수 x에 대하여 f(${lin(m,n)})=${lin(A,B)}일 때, f(${MN(k)})의 값은?`,
+  fill(MN(v),w.map(MN),ng(v)),0,`${lin(m,n)}=${MN(k)}에서 x=${MN(x0)}입니다. 주어진 식에서 x=${MN(x0)}일 때 f(${MN(k)})=${MN(v)}입니다. (괄호 안의 식의 값이 ${MN(k)}일 때를 찾는 것이 핵심이에요.)`)}
+tfArg.h=1;
+
+/* 함수 23: 항등함수·상수함수의 함숫값 */
+function tfIdC(){
+ const X=seq(5),c=rnd(1,5),p=rnd(1,5),q=rnd(1,5),r=rnd(1,5),N=p+c,v=q+c;
+ return mk(1,'mc',`집합 X=${stS(X)}에 대하여 X에서 X로의 함수 f는 항등함수, g는 상수함수이다. f(${p})+g(${p})=${N}일 때, f(${q})+g(${r})의 값은?`,
+  fill(v,[q+r,N,r+c,q+p].filter(x=>x>=2),k=>k%2?v+(k+1)/2:Math.max(2,v-k/2)),0,
+  `f는 항등함수이므로 f(${p})=${p}, 따라서 g(${p})=${N}−${p}=${c}입니다. g는 상수함수이므로 g(${r})=${c}이고, f(${q})+g(${r})=${q}+${c}=${v}입니다.`)}
+
+/* 함수 24: 구간별로 정의된 함수가 일대일대응이 되는 조건 */
+function tfPw(){
+ let m1,a1,k,m2,b;
+ do{m1=pick([1,2,3,-1,-2,-3]);a1=rnd(-4,4);k=pick([-2,-1,1,2]);m2=(m1>0?1:-1)*rnd(1,4);b=m1*k+a1-m2*k}
+ while(m2==m1||Math.abs(b)>9);
+ const top=m1*k+a1,w=[];if((top+b)%k==0)w.push((top+b)/k);w.push(-m2,top-b,m1);
+ return mk(3,'mc',`함수 f(x)가\nx≥${MN(k)}일 때 f(x)=${lin(m1,a1)}\nx<${MN(k)}일 때 f(x)=ax${sg(b,b)}\n이다. f가 실수 전체의 집합에서 실수 전체의 집합으로의 일대일대응이 되도록 하는 상수 a의 값은?`,
+  fill(MN(m2),w.map(MN),ng(m2)),0,
+  `일대일대응이 되려면 두 직선이 x=${MN(k)}에서 이어지고, 두 직선의 기울기의 부호가 같아야 합니다. x=${MN(k)}일 때 ${lin(m1,a1)}의 값은 ${MN(top)}이므로 ${cf(k,'a')}${sg(b,b)}=${MN(top)}, a=${MN(m2)}입니다. a와 기울기 ${MN(m1)}의 부호가 같으므로 조건을 만족해요.`)}
+tfPw.h=tfPw.d3=1;
+
+/* 함수 25: 합성함수가 주어질 때 미지수 (계수 비교, f∘g=g∘f) */
+function tfCU(){
+ if(Math.random()<.5){
+  let m,n,a,b;do{m=pick([2,3,-2,-1]);n=pick([-3,-2,-1,1,2,3]);a=rnd(-4,4);b=pick([1,2,3,-1,-2])}while(Math.abs(m*n+a)>12);
+  const P=m*b,Q=m*n+a,v=a+b,w=[];if((Q-n)%b==0)w.push((Q-n)/b+b);w.push(a-b,b-a,a*b);
+  const mm=m==-1?'−':MN(m);
+  return mk(2,'mc',`두 함수 f(x)=${cf(m,'x')}+a, g(x)=bx${sg(n,n)}에 대하여 (f∘g)(x)=${lin(P,Q)}일 때, 상수 a, b에 대하여 a+b의 값은?`,
+   fill(MN(v),w.map(MN),ng(v)),0,
+   `(f∘g)(x)=f(g(x))=${mm}(bx${sg(n,n)})+a=${cf(m,'b')}x${sg(m*n,m*n)}+a입니다. 계수를 비교하면 ${cf(m,'b')}=${MN(P)}, ${MN(m*n)}+a=${MN(Q)}이므로 b=${MN(b)}, a=${MN(a)}, a+b=${MN(v)}입니다.`)}
+ let m,p,n,k;
+ do{m=pick([2,3,-1,-2]);p=pick([2,3,-1,-2,-3]);n=pick([-3,-2,-1,1,2,3]);k=n*(1-m)/(1-p)}
+ while(m==p||!Number.isInteger(k)||Math.abs(k)>8);
+ const w=[-k,n];if((n*(1-p))%(1-m)==0)w.push(n*(1-p)/(1-m));
+ return mk(2,'mc',`두 함수 f(x)=${cf(m,'x')}+k, g(x)=${lin(p,n)}에 대하여 f∘g=g∘f가 성립할 때, 상수 k의 값은?`,
+  fill(MN(k),w.map(MN),ng(k)),0,
+  `(f∘g)(x)=f(${lin(p,n)})=${cf(m*p,'x')}${sg(m*n,m*n)}+k, (g∘f)(x)=g(${cf(m,'x')}+k)=${cf(m*p,'x')}${tsg(p,'k')}${sg(n,n)}입니다. 상수항을 비교하면 ${MN(m*n)}+k=${cf(p,'k')}${sg(n,n)}이므로 k=${MN(k)}입니다.`)}
+tfCU.h=1;
+
+/* 함수 26: (f∘h)(x)=g(x) 또는 (h∘f)(x)=g(x)일 때 h의 함숫값 */
+function tfCH(){
+ const hf=Math.random()<.5;let a,b,c,d,k,t,s,v;
+ do{a=pick([1,2,3,-1,-2,-3]);b=rnd(-4,4);c=pick([1,2,3,-1,-2]);
+  if(!hf){t=rnd(-4,4);k=pick([-2,-1,1,2]);d=a*t+b-c*k;v=t}
+  else{s=rnd(-3,3);k=a*s+b;d=rnd(-4,4);v=c*s+d}}
+ while(Math.abs(d)>9||Math.abs(k)>9||Math.abs(v)>12||(a==1&&b==0));
+ const f=x=>a*x+b,g=x=>c*x+d,w=[];
+ if(!hf){if((k-b)%a==0)w.push(g((k-b)/a));w.push(g(k),f(g(k)),-t)}
+ else{if((g(k)-b)%a==0)w.push((g(k)-b)/a);w.push(g(k),f(g(k)),-v)}
+ const ex=hf?`h(f(x))=g(x)이므로 f(x)=${MN(k)}인 x를 찾아 대입합니다. ${lin(a,b)}=${MN(k)}에서 x=${MN(s)}이므로 h(${MN(k)})=h(f(${MN(s)}))=g(${MN(s)})=${MN(v)}입니다.`
+  :`f(h(x))=g(x)이므로 ${cf(a,'h(x)')}${sg(b,b)}=g(x)입니다. x=${MN(k)}일 때 ${cf(a,'h('+MN(k)+')')}${sg(b,b)}=g(${MN(k)})=${MN(g(k))}이므로 h(${MN(k)})=${MN(t)}입니다.`;
+ return mk(3,'mc',`두 함수 f(x)=${lin(a,b)}, g(x)=${lin(c,d)}에 대하여 함수 h(x)가 (${hf?'h∘f':'f∘h'})(x)=g(x)를 만족시킬 때, h(${MN(k)})의 값은?`,
+  fill(MN(v),w.map(MN),ng(v)),0,ex)}
+tfCH.h=tfCH.d3=1;
+
+/* 함수 27: 역함수 조건으로 일차함수의 미지수 구하기 */
+function tfIU(){
+ let a,b,q,r;
+ do{a=pick([1,2,3,-1,-2,-3]);b=rnd(-4,4);q=rnd(-3,3);r=rnd(-3,3)}while(q==r||Math.abs(a*q+b)>10||Math.abs(a*r+b)>10);
+ const p=a*q+b,s=a*r+b,v=a+b,w=[];
+ if(r!=p&&(s-q)%(r-p)==0){const aa=(s-q)/(r-p);if(aa)w.push(aa+s-aa*r)}   // f⁻¹(p)=q를 f(p)=q로 잘못 읽은 경우
+ w.push(a-b,b-a,a*b);
+ return mk(2,'mc',`일차함수 f(x)=ax+b에 대하여 f⁻¹(${MN(p)})=${MN(q)}, f(${MN(r)})=${MN(s)}일 때, 상수 a, b에 대하여 a+b의 값은?`,
+  fill(MN(v),w.map(MN),ng(v)),0,
+  `f⁻¹(${MN(p)})=${MN(q)}이므로 f(${MN(q)})=${MN(p)}입니다. ${eqAB(q)}=${MN(p)}, ${eqAB(r)}=${MN(s)}에서 a=${MN(a)}, b=${MN(b)}이므로 a+b=${MN(v)}입니다.`)}
+tfIU.h=1;
+
+/* 함수 28: 역함수와 합성함수 ((f∘g)⁻¹, f∘(g∘f)⁻¹∘f) */
+function tfICp(){
+ const V=pick(['fg','gf','s']);let a,b,c,d,k,x0;
+ do{a=pick([1,2,3,-1,-2,-3]);b=rnd(-4,4);c=pick([1,2,3,-1,-2,-3]);
+  if(V=='s'){k=rnd(-3,3);x0=rnd(-4,4);d=a*k+b-c*x0}
+  else{x0=rnd(-3,3);d=rnd(-4,4);k=V=='fg'?a*(c*x0+d)+b:c*(a*x0+b)+d}}
+ while(Math.abs(d)>9||Math.abs(k)>15||(a==1&&b==0)||(c==1&&d==0));
+ const f=x=>a*x+b,g=x=>c*x+d,fi=y=>(y-b)/a,gi=y=>(y-d)/c,I=Number.isInteger,w=[];let q,ex;
+ if(V=='s'){
+  q=`(f∘(g∘f)⁻¹∘f)(${MN(k)})`;if(I(gi(k)))w.push(f(gi(k)));if(I(fi(g(k))))w.push(fi(g(k)));w.push(g(f(k)),k);
+  ex=`(g∘f)⁻¹=f⁻¹∘g⁻¹이므로 f∘(g∘f)⁻¹∘f=f∘f⁻¹∘g⁻¹∘f=g⁻¹∘f입니다. 구하는 값은 g⁻¹(f(${MN(k)}))=g⁻¹(${MN(f(k))})이고, ${lin(c,d)}=${MN(f(k))}에서 x=${MN(x0)}입니다.`}
+ else{
+  const P=V=='fg'?f:g,Q=V=='fg'?g:f,Pi=V=='fg'?fi:gi,Qi=V=='fg'?gi:fi,pn=V=='fg'?'f':'g',qn=V=='fg'?'g':'f',mid=Q(x0);
+  q=`(${pn}∘${qn})⁻¹(${MN(k)})`;if(I(Qi(k))&&I(Pi(Qi(k))))w.push(Pi(Qi(k)));w.push(P(Q(k)),-x0);
+  ex=`${q}=t라 하면 ${pn}(${qn}(t))=${MN(k)}입니다. ${pn}(u)=${MN(k)}에서 u=${MN(mid)}이므로 ${qn}(t)=${MN(mid)}, 따라서 t=${MN(x0)}입니다.`}
+ return mk(3,'mc',`두 함수 f(x)=${lin(a,b)}, g(x)=${lin(c,d)}에 대하여 ${q}의 값은?`,
+  fill(MN(x0),w.filter(x=>Math.abs(x)<=30).map(MN),ng(x0)),0,ex)}
+tfICp.h=tfICp.d3=1;
+
+const TPF=[tfMap,tfDom,tfType,tfRng,tfRng2,tfSame,tfCnt,tfOne,tfCV,tfCV2,tfCE,tfMix,tfTabComp,tfDiaComp,tfIV,tfIE,tfIDia,tfIDia2,tfSelf,tfSym,tfSym2,tfArg,tfIdC,tfPw,tfCU,tfCH,tfIU,tfICp];
 const TP={p:[tSet,tSet2,tNegSet,tProp,tCnt,tAll,tHyp,tConv,tCond,tRange,tAbs,tProof,tNeg,tLogic,tComb],f:TPF};
 
 const tier=f=>f.d3?3:f.h?2:1;
